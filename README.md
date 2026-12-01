@@ -68,16 +68,22 @@ Then open http://localhost:5190.
 - **Headings**: Marcellus has a single weight, so headings get a hairline stroke in their
   own colour (`-webkit-text-stroke-width` in `style.css`) to read a little bolder.
 - **Motion** (`assets/js/main.js`): an opening animation on the first visit to the home
-  page each session (a heartbeat line draws under the badge, the badge beats, the name
-  rises, then the indigo lifts away with a curved edge; about 2.7 seconds, skipped for
-  visitors who ask for reduced motion), page transitions, smooth scrolling, headline words
-  rising into place, cards and photos revealing as they scroll into view, photos and the
-  hero drifting at a different speed from the page, waves that swell as you scroll, a
+  page each session (the badge pops onto a white plate, comets of light circle it, a
+  heartbeat line is revealed, the badge beats, the name rises, then the indigo lifts away
+  with a curved edge; about 2.8 seconds, skipped for visitors who ask for reduced motion),
+  page transitions, headline words rising into place, cards and photos revealing as they
+  scroll into view, photos and the hero drifting at a different speed from the page, a
   beating heart in each section label, counters, and a progress ring on the back-to-top
-  button. Everything animates `transform` or `opacity` only. Phones and touch screens get a
-  lighter profile (fewer scroll-linked effects, no background blur on the top bar). On
-  phones and tablets the top bar slides away while you scroll down and comes back as soon
-  as you scroll up, so the page has the whole screen while reading.
+  button. On phones and tablets the top bar slides away while you scroll down and comes
+  back as soon as you scroll up, so the page has the whole screen while reading.
+- **Keeping it smooth**: the intro, menu, page curtain and reveals move only `transform`
+  and `opacity`, which the phone's GPU runs even while the page is still loading; curved
+  edges are part of each panel's shape rather than a clip redrawn every frame. Work the
+  visitor cannot see yet (the lungs drawing, scroll-linked effects) starts once the
+  browser is idle and the intro has lifted. Decorative loops pause while their section is
+  off screen. Phones and touch screens also skip the smooth-scroll script, the swelling
+  waves, the stroke-by-stroke lungs drawing and the blur filters, and download a smaller
+  hero photo. Computers keep smooth wheel scrolling and every scroll effect.
 - **`assets/js/lungs.js`** draws the glowing lungs in the "Breathe With Us" exercise,
   which expand and contract with the breathing count.
 - **`assets/js/main.js`** also runs the mobile menu, the breathing exercise, the

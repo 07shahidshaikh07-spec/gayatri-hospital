@@ -1,9 +1,10 @@
 /* ==========================================================================
    Gayatri Super Speciality Hospital: site interactions
-   Content stays visible without JavaScript. Reveals are CSS transitions
-   switched on by IntersectionObserver; GSAP adds word reveals, the lungs
-   drawing and scrubbed effects; Lenis adds smooth scrolling. Visitors who
-   ask for reduced motion get a still page.
+   Content stays visible without JavaScript. Reveals, including the headline
+   words, are CSS transitions switched on by IntersectionObserver, so the GPU
+   runs them; GSAP adds the lungs drawing and scroll-linked effects; Lenis
+   adds smooth wheel scrolling on computers. Work below the fold waits until
+   the browser is idle. Visitors who ask for reduced motion get a still page.
    ========================================================================== */
 (function () {
   'use strict';
@@ -91,10 +92,15 @@
     list.push(item);
     pending.push(item);
   }
-  function flushAtBottom() {
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-      pending.forEach(runReveal);
-    }
+  /* The page's scroll length, measured on load and whenever the page or the
+     window changes size, never during scrolling: reading layout inside a
+     scroll handler can force the browser to recalculate it mid-frame. */
+  var maxScroll = 1;
+  function measureScroll() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function flushAtBottom(y) {
+    if (y >= maxScroll - 4) pending.forEach(runReveal);
   }
 
   /* ---------------------------------------------------------------------
@@ -104,8 +110,12 @@
   var lite = window.matchMedia('(max-width: 960px), (hover: none)').matches;
   if (hasGsap) ScrollTrigger.config({ ignoreMobileResize: true });
 
+  /* Smooth wheel scrolling is for mouse and trackpad only. Touch screens
+     already scroll smoothly, and skipping it there saves a script running
+     on every frame. */
   var lenis = null;
-  if (hasGsap && typeof window.Lenis === 'function') {
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (hasGsap && finePointer && typeof window.Lenis === 'function') {
     lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
@@ -139,8 +149,7 @@
     function update() {
       ticking = false;
       var y = window.scrollY;
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var progress = max > 0 ? Math.min(1, y / max) : 0;
+      var progress = Math.min(1, Math.max(0, y / maxScroll));
       if (bar) bar.style.transform = 'scaleX(' + progress + ')';
       if (toTop) {
         toTop.classList.toggle('is-on', y > 700);
@@ -158,14 +167,17 @@
         var show = (!waitForHero || y > 420) && !tucked;
         header.classList.toggle('is-on', show || header.contains(document.activeElement));
       }
-      flushAtBottom();
+      flushAtBottom(y);
     }
 
-    if (lenis) lenis.on('scroll', update);
+    /* One update per frame at most (Lenis scrolls the window too, so the
+       native scroll event covers it). */
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', function () { measureScroll(); update(); });
+    if ('ResizeObserver' in window) new ResizeObserver(measureScroll).observe(document.body);
+    measureScroll();
     if (header) {
       header.addEventListener('focusin', function () { header.classList.add('is-on'); });
       header.addEventListener('focusout', function () { setTimeout(update, 0); });
@@ -203,9 +215,6 @@
       if (lenis) { if (open) lenis.stop(); else lenis.start(); }
       root.style.overflow = open ? 'hidden' : '';
       if (open) {
-        var r = toggle.getBoundingClientRect();
-        menu.style.setProperty('--mx', (r.left + r.width / 2) + 'px');
-        menu.style.setProperty('--my', (r.top + r.height / 2) + 'px');
         setTimeout(function () {
           var first = $('a', menu);
           if (first) first.focus({ preventScroll: true });
@@ -239,7 +248,11 @@
     if (isIntro) {
       /* Remove the intro when its lift-away animation ends. The timer is a
          fallback in case animations do not run (a background tab, say). */
-      var endIntro = function () { root.classList.remove('is-intro'); };
+      var endIntro = function () {
+        if (!root.classList.contains('is-intro')) return;
+        root.classList.remove('is-intro');
+        document.dispatchEvent(new Event('gx:introdone'));
+      };
       var intro = $('.intro');
       if (intro) intro.addEventListener('animationend', function (e) { if (e.animationName === 'intro-out') endIntro(); });
       setTimeout(endIntro, 4000);
@@ -319,29 +332,29 @@
     return $$('.sw > span', el);
   }
 
-  function riseTimeline(el, vars) {
-    var tl = gsap.timeline(vars || {});
-    var rows = [];
-    var top = null;
-    $$('.sw > span', el).forEach(function (word) {
-      var t = word.parentNode.offsetTop;
-      if (top === null || Math.abs(t - top) > 4) { rows.push([]); top = t; }
-      rows[rows.length - 1].push(word);
-    });
-    rows.forEach(function (row, i) { tl.to(row, { yPercent: 0, duration: 1.2, ease: 'expo.out' }, i * 0.1); });
-    return tl;
-  }
-
+  /* The rise itself is a CSS transition (.is-risen in style.css), which the
+     GPU runs even while scripts are busy. Here each word only learns which
+     line it sits on, for the line-by-line stagger. */
   function initHeadings() {
-    $$('[data-split]').forEach(function (el) {
-      if (!hasGsap) { el.classList.add('is-split'); return; }
-      gsap.set(wrapWords(el), { yPercent: 115 });
-      if (el.closest('.hero, .page-hero')) {
-        riseTimeline(el, { delay: revealDelay() });
-        return;
-      }
-      var tl = riseTimeline(el, { paused: true });
-      onceVisible(el, function () { tl.play(); });
+    var headings = $$('[data-split]');
+    // Wrap every heading first, then measure them all at once: alternating
+    // writes and reads would make the browser lay the page out each time.
+    var words = headings.map(wrapWords);
+    if (reduceMotion) return;
+    var rows = words.map(function (list) {
+      var top = null;
+      var row = -1;
+      return list.map(function (word) {
+        var t = word.parentNode.offsetTop;
+        if (top === null || Math.abs(t - top) > 4) { row += 1; top = t; }
+        return row;
+      });
+    });
+    headings.forEach(function (el, h) {
+      words[h].forEach(function (word, i) { if (rows[h][i]) word.style.setProperty('--row', rows[h][i]); });
+      var rise = function () { el.classList.add('is-risen'); };
+      if (el.closest('.hero, .page-hero')) setTimeout(rise, revealDelay() * 1000);
+      else onceVisible(el, rise);
     });
   }
 
@@ -355,7 +368,7 @@
       });
     });
     var heroDelay = revealDelay() * 1000;
-    $$('[data-reveal], [data-clip], .wipe').forEach(function (el) {
+    $$('[data-reveal], .wipe').forEach(function (el) {
       if (el.closest('.hero, .page-hero')) {
         setTimeout(function () { el.classList.add('is-in'); }, heroDelay);
         return;
@@ -430,8 +443,9 @@
       }
     }
 
-    /* Waves swell gently as each band passes through the screen. */
-    $$('.band > .wave, .site-footer > .wave').forEach(function (wave) {
+    /* Waves swell gently as each band passes through the screen. Computers
+       only: on phones every scroll frame stays free for the scroll itself. */
+    if (!lite) $$('.band > .wave, .site-footer > .wave').forEach(function (wave) {
       var isTop = wave.classList.contains('wave--top');
       gsap.fromTo(wave, { scaleY: 0.55 }, {
         scaleY: 1.2,
@@ -476,8 +490,11 @@
     if (!pacer) return;
     var host = $('[data-lungs]', pacer);
     if (host && window.GayatriLungs) {
-      var lungs = window.GayatriLungs.create(host, { theme: 'dark', seed: 7, maxGen: 6, id: 'pacer-lungs', hidden: hasGsap });
-      var draw = hasGsap ? lungs.draw() : null;
+      /* Drawing the airways stroke by stroke repaints ~150 paths every
+         frame, so phones show the finished lungs instead. */
+      var drawIn = hasGsap && !lite;
+      var lungs = window.GayatriLungs.create(host, { theme: 'dark', seed: 7, maxGen: 6, id: 'pacer-lungs', hidden: drawIn });
+      var draw = drawIn ? lungs.draw() : null;
       if (draw) {
         draw.pause();
         onceVisible(host, function () { draw.play(); }, '0px 0px -15% 0px');
@@ -750,18 +767,48 @@
     }).observe(document.body);
   }
 
+  /* Sections off screen are marked .is-idle, which pauses their decorative
+     loops (see style.css), so phones animate only what can be seen. */
+  function initIdleSections() {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { entry.target.classList.toggle('is-idle', !entry.isIntersecting); });
+    }, { rootMargin: '150px 0px' });
+    $$('main > section, .site-footer').forEach(function (section) { io.observe(section); });
+  }
+
+  /* Run work the visitor cannot see yet when the browser is idle, and on the
+     first visit only after the intro has lifted, so it never competes with
+     an animation that is playing. */
+  function afterIntro(fn) {
+    if (!root.classList.contains('is-intro')) { fn(); return; }
+    var ran = false;
+    var run = function () { if (!ran) { ran = true; fn(); } };
+    document.addEventListener('gx:introdone', run, { once: true });
+    setTimeout(run, 4500);
+  }
+  function whenIdle(fn) {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 1200 });
+    else setTimeout(fn, 250);
+  }
+
   /* ---------------------------------------------------------------------
      Start
      --------------------------------------------------------------------- */
   try { sessionStorage.setItem('gx-seen', '1'); } catch (err) { /* intro may replay */ }
 
-  [initScrollUI, initMenu, initTransitions, initAnchors, initForms, setYear, initReveals, initCounters, initFacShow].forEach(safe);
+  [initScrollUI, initMenu, initTransitions, initAnchors, initForms, setYear, initReveals, initCounters, initFacShow, initIdleSections].forEach(safe);
 
   fontsReady(1500).then(function () {
-    [initHeadings, initPacer, initScrollMotion, initTimeline].forEach(safe);
-    if (hasGsap) {
-      safe(function () { ScrollTrigger.refresh(); });
-      safe(watchHeight);
-    }
+    safe(initHeadings);
+    afterIntro(function () {
+      whenIdle(function () {
+        [initPacer, initScrollMotion, initTimeline].forEach(safe);
+        if (hasGsap) {
+          safe(function () { ScrollTrigger.refresh(); });
+          safe(watchHeight);
+        }
+      });
+    });
   });
 })();
