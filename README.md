@@ -47,16 +47,19 @@ Confirm:
 ## Preview locally
 
 ```powershell
-python -m http.server 5173
+python -m http.server 5190
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5190.
 
 ## How it is built
 
-- **Colours** come from the hospital badge: indigo `#393C7F` for the bands and buttons,
-  aqua `#5FD2D7` and teal `#0E7C82` for accents, pink `#E8457D` for the heart icons and
-  yellow `#FFD84D` for the small dot clusters, on a light mist `#F2F9F9`.
+- **Colours** come from the hospital badge. Its ring is indigo `#393C7F`; the site uses
+  the same hue with more saturation, `#35399E`, for the bands and buttons, so large areas
+  feel lively. Aqua `#5FD2D7` and teal `#0E7C82` for accents, pink `#E8457D` for the heart
+  icons and yellow `#FFD84D` for the small dot clusters, on a light mist `#F2F9F9`. Bands
+  and the footer carry soft aqua and pink glows; the intro, page curtain and mobile menu
+  use a stronger version (`--indigo-energy` in `style.css`).
 - **Fonts**: Marcellus for headings, Mukta for text (Mukta also covers Marathi).
 - **Layout**: light sections alternate with indigo bands joined by wave edges; capsule
   cards with round photos; a facilities showcase (a large photo beside a list that opens
@@ -64,7 +67,10 @@ Then open http://localhost:5173.
   photo sits in a rounded frame under the top bar so both people in it stay in view.
 - **Headings**: Marcellus has a single weight, so headings get a hairline stroke in their
   own colour (`-webkit-text-stroke-width` in `style.css`) to read a little bolder.
-- **Motion** (`assets/js/main.js`): page transitions, smooth scrolling, headline words
+- **Motion** (`assets/js/main.js`): an opening animation on the first visit to the home
+  page each session (a heartbeat line draws under the badge, the badge beats, the name
+  rises, then the indigo lifts away with a curved edge; about 2.7 seconds, skipped for
+  visitors who ask for reduced motion), page transitions, smooth scrolling, headline words
   rising into place, cards and photos revealing as they scroll into view, photos and the
   hero drifting at a different speed from the page, waves that swell as you scroll, a
   beating heart in each section label, counters, and a progress ring on the back-to-top
@@ -79,8 +85,8 @@ Then open http://localhost:5173.
   facility every 6.5 seconds while it is on screen; it holds while the pointer or keyboard
   focus is in the list, stops when a visitor picks a facility, and has a pause button.
   Visitors who ask for reduced motion get no automatic tour.
-- **Credit**: every footer ends with "Designed & developed by Boostimize", linking to
-  https://www.instagram.com/boostimize.media/.
+- **Credit**: every footer ends with "Designed & developed by Boostimize" with the
+  Boostimize mark (`assets/img/boostimize-mark.png`), linking to https://www.boostimize.in/.
 - **Libraries** (loaded from jsDelivr): GSAP 3.12.5 with ScrollTrigger, and Lenis 1.1.13.
   Fonts come from Google Fonts. If any of these fail to load, the content stays fully
   visible and usable without the motion.

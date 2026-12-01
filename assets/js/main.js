@@ -30,7 +30,7 @@
 
   /* Seconds until the page is uncovered by the intro or the page curtain. */
   function revealDelay() {
-    var target = isIntro ? 1.75 : isArriving ? 0.55 : 0.15;
+    var target = isIntro ? 2.0 : isArriving ? 0.55 : 0.15;
     return Math.max(0.08, target - performance.now() / 1000);
   }
 
@@ -236,7 +236,14 @@
   }
 
   function initTransitions() {
-    if (isIntro) setTimeout(function () { root.classList.remove('is-intro'); }, 2600);
+    if (isIntro) {
+      /* Remove the intro when its lift-away animation ends. The timer is a
+         fallback in case animations do not run (a background tab, say). */
+      var endIntro = function () { root.classList.remove('is-intro'); };
+      var intro = $('.intro');
+      if (intro) intro.addEventListener('animationend', function (e) { if (e.animationName === 'intro-out') endIntro(); });
+      setTimeout(endIntro, 4000);
+    }
     if (isArriving) setTimeout(function () { root.classList.remove('is-arriving'); }, 1100);
 
     window.addEventListener('pageshow', function (e) {
