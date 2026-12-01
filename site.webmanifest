@@ -1,0 +1,13 @@
+{
+  "name": "Gayatri Super Speciality Hospital & Critical Care Centre",
+  "short_name": "Gayatri Hospital",
+  "description": "Specialist chest medicine, bronchoscopy and intensive care in Latur.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#15174a",
+  "theme_color": "#15174a",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
