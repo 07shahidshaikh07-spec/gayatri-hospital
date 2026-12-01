@@ -69,7 +69,9 @@ Then open http://localhost:5173.
   hero drifting at a different speed from the page, waves that swell as you scroll, a
   beating heart in each section label, counters, and a progress ring on the back-to-top
   button. Everything animates `transform` or `opacity` only. Phones and touch screens get a
-  lighter profile (fewer scroll-linked effects, no background blur on the top bar).
+  lighter profile (fewer scroll-linked effects, no background blur on the top bar). On
+  phones and tablets the top bar slides away while you scroll down and comes back as soon
+  as you scroll up, so the page has the whole screen while reading.
 - **`assets/js/lungs.js`** draws the glowing lungs in the "Breathe With Us" exercise,
   which expand and contract with the breathing count.
 - **`assets/js/main.js`** also runs the mobile menu, the breathing exercise, the

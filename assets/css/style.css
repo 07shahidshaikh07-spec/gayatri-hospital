@@ -571,7 +571,6 @@ a.info-value:hover { color: var(--teal); }
 .to-top .icon { width: 22px; height: 22px; transform: rotate(-90deg); }
 .to-top-ring { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
 .to-top-ring circle { fill: none; stroke: var(--aqua); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); }
-.mobile-bar { display: none; }
 
 /* 18. Inner page components ----------------------------------------------- */
 .conds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2vw, 26px); margin-top: clamp(40px, 5vw, 56px); }
@@ -727,10 +726,6 @@ a.info-value:hover { color: var(--teal); }
   .footer-links ul { columns: 1; }
   .map-circle { width: min(100%, 300px); justify-self: center; }
   .to-top { display: none; }
-  .mobile-bar { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 120; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; border-radius: 999px; background: rgba(57, 60, 127, 0.95); box-shadow: var(--shadow-lg); transform: translateY(140%); transition: transform 0.5s var(--ease); }
-  .mobile-bar.is-on { transform: none; }
-  .mobile-bar .btn { min-height: 48px; padding: 0 16px; font-size: 0.98rem; }
-  .site-footer { padding-bottom: 76px; }
 }
 
 /* Small phones: the strapline breaks onto two lines, so the call and menu

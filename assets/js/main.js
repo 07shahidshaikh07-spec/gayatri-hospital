@@ -118,19 +118,23 @@
   }
 
   /* ---------------------------------------------------------------------
-     Header, progress bar, back-to-top and the mobile action bar
+     Header, progress bar and back-to-top
      --------------------------------------------------------------------- */
   var header = $('#site-header');
 
   /* The compact top bar: on the home page it waits until the hero (with its
-     vertical navigation panel) has scrolled away on wide screens. */
+     vertical navigation panel) has scrolled away on wide screens. On phones
+     and tablets it slides away while the reader scrolls down, so the page
+     has the whole screen, and comes back as soon as they scroll up. */
   function initScrollUI() {
     var bar = $('.progress');
     var toTop = $('.to-top');
-    var mobileBar = $('.mobile-bar');
     var sideNav = $('.side-nav');
     var wide = window.matchMedia('(min-width: 1181px)');
+    var narrow = window.matchMedia('(max-width: 960px)');
     var ticking = false;
+    var lastY = window.scrollY;
+    var tucked = false;
 
     function update() {
       ticking = false;
@@ -142,10 +146,17 @@
         toTop.classList.toggle('is-on', y > 700);
         toTop.style.setProperty('--p', progress.toFixed(3));
       }
-      if (mobileBar) mobileBar.classList.toggle('is-on', y > 480);
       if (header) {
+        /* Direction changes count only after 8px, so small jitters from
+           touch scrolling or the page bouncing at either end are ignored. */
+        if (Math.abs(y - lastY) > 8) {
+          tucked = y > lastY;
+          lastY = y;
+        }
+        if (!narrow.matches || y < 140) tucked = false;
         var waitForHero = sideNav && wide.matches;
-        header.classList.toggle('is-on', !waitForHero || y > 420 || header.contains(document.activeElement));
+        var show = (!waitForHero || y > 420) && !tucked;
+        header.classList.toggle('is-on', show || header.contains(document.activeElement));
       }
       flushAtBottom();
     }
@@ -179,7 +190,7 @@
     var menu = $('#site-menu');
     var toggle = $('.menu-toggle');
     if (!menu || !toggle) return;
-    var shut = [$('main'), $('.site-footer'), $('.mobile-bar')].filter(Boolean);
+    var shut = [$('main'), $('.site-footer')].filter(Boolean);
 
     setMenu = function (open, keepFocus) {
       root.classList.toggle('menu-open', open);
