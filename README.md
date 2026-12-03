@@ -105,7 +105,11 @@ Then open http://localhost:5190.
 `assets/img/` holds optimised WebP/JPEG versions of the supplied portrait and badge,
 favicons and a 1200×630 share image (`og-image.jpg`).
 
+The home hero uses the hospital's own photos: the building (`hospital-building-*.webp`,
+900, 1400 and 2000 pixels wide) and the reception (`hospital-reception-*.webp`, 900 and
+1360 wide). They cross-fade about every 5 seconds; phones load the 900-pixel versions.
+
 The other photos are free images from [Unsplash](https://unsplash.com/license), loaded
 directly from `images.unsplash.com`. They are stand-ins: replace them with real photos of
-the hospital building, ICU, procedure rooms and team as soon as they are available
-(search the pages for `images.unsplash.com`).
+the ICU, procedure rooms and team as soon as they are available (search the pages for
+`images.unsplash.com`).

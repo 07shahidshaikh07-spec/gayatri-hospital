@@ -354,7 +354,14 @@ main { overflow-x: clip; }
 /* 8. Home hero ------------------------------------------------------------- */
 .hero { position: relative; z-index: 2; isolation: isolate; overflow: hidden; overflow: clip; min-height: max(min(100svh, 940px), 700px); display: flex; align-items: flex-end; }
 .hero-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
-.hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; translate: 0 var(--hy, 0%); animation: hero-zoom 3s var(--ease) both; }
+.hero-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; translate: 0 var(--hy, 0%); animation: hero-zoom 3s var(--ease) both; }
+/* Home hero: the hospital building, then the reception, cross-fading on a
+   13-second loop (about 5 seconds each). Opacity only, so the GPU runs it;
+   it pauses while the hero is off screen, and with reduced motion the
+   building photo stays. */
+.hero-bg .hero-slide--building { object-position: 48% 38%; }
+.hero-bg .hero-slide--reception { object-position: 62% 48%; opacity: 0; animation: hero-swap 13s ease-in-out infinite; }
+@keyframes hero-swap { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes hero-zoom { from { transform: scale(1.14); } }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(30, 33, 96, 0.42) 0%, rgba(30, 33, 96, 0.1) 55%, rgba(30, 33, 96, 0.05) 100%), linear-gradient(180deg, rgba(30, 33, 96, 0.3) 0%, transparent 28%); }
 
@@ -783,7 +790,7 @@ a.info-value:hover { color: var(--teal); }
      The photo drifts inside the frame on scroll (--hy, set by main.js). */
   .hero { --frame-top: 96px; --frame-h: min(72vw, 540px); display: block; min-height: 0; }
   .hero .hero-bg { top: var(--frame-top); right: 12px; bottom: auto; left: 12px; height: var(--frame-h); isolation: isolate; border-radius: 32px; box-shadow: var(--shadow-md); }
-  .hero .hero-bg img { object-position: 50% 30%; scale: 1.08; }
+  .hero .hero-bg img { scale: 1.08; }
   .hero::before, .hero .wave { display: none; }
   .hero-inner { padding: calc(var(--frame-top) + var(--frame-h) - 80px) var(--gutter) 96px; }
 }
@@ -847,7 +854,7 @@ a.info-value:hover { color: var(--teal); }
 
 /* Decorative loops pause while their section is off screen (main.js marks
    such sections .is-idle), so phones animate only what is visible. */
-.is-idle :is(.dots, .heart, .band-badge, .chip, .ring, .pacer-ring, .lungs-breath),
+.is-idle :is(.dots, .heart, .band-badge, .chip, .ring, .pacer-ring, .lungs-breath, .hero-slide),
 .is-idle .hero-circle::after, .is-idle .urgent-note::before { animation-play-state: paused; }
 
 /* 20. Reduced motion ------------------------------------------------------- */

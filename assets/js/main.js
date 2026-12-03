@@ -415,12 +415,12 @@
     var hero = $('.hero, .page-hero');
     if (hero) {
       var bg = $('.hero-bg', hero);
-      /* Phones and tablets show the home photo in a rounded frame, so the
-         photo drifts inside the frame (within its 1.08 scale) instead. */
+      /* Phones and tablets show the home photos in a rounded frame, so the
+         photos drift inside the frame (within their 1.08 scale) instead.
+         --hy is set on the frame and inherited by both photos. */
       var framed = hero.classList.contains('hero') && window.matchMedia('(max-width: 960px)').matches;
-      var bgImg = bg && $('img', bg);
-      if (framed && bgImg) {
-        gsap.fromTo(bgImg, { '--hy': '0%' }, {
+      if (framed && bg) {
+        gsap.fromTo(bg, { '--hy': '0%' }, {
           '--hy': '3.5%',
           ease: 'none',
           scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: glide }
